@@ -1,0 +1,2 @@
+# Base de datos
+PostgreSQL/PostGIS se incorporará en la siguiente etapa. No se incluyen registros ficticios de barrios, horarios ni geometrías. El modelo previsto cubrirá usuarios, roles, comunas, barrios, sectores, geometrías, rutas, horarios, fuentes, verificaciones e historial.
