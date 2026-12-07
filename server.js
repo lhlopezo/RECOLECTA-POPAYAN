@@ -1,9 +1,9 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import { register } from 'tsx/esm/api';
 import cors from 'cors';
 import express from 'express';
+import { build } from 'vite';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -83,9 +83,12 @@ async function startServer() {
 
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
     console.log('Compilando aplicación RECOLECTA POPAYÁN...');
-    execFileSync('npm', ['run', 'build'], { cwd: __dirname, stdio: 'inherit', env: process.env });
+    await build({
+      root: __dirname,
+      configFile: path.join(__dirname, 'vite.config.ts'),
+      mode: 'production',
+    });
   }
-
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
     throw new Error('La compilación no generó dist/index.html.');
   }
