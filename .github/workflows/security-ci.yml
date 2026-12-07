@@ -1,0 +1,34 @@
+name: Security and quality checks
+
+on:
+  push:
+    branches:
+      - seguridad/auditoria-correcciones
+  pull_request:
+    branches:
+      - integracion-version-aistudio
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Check dependency advisories
+        run: npm audit --audit-level=high
+      - name: TypeScript checks
+        run: npm run lint
+      - name: Unit and API tests
+        run: npm test
+      - name: Production build
+        run: npm run build

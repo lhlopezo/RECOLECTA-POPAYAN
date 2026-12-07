@@ -119,7 +119,7 @@ export const csvImportRowSchema = z.object({
 });
 
 export const usabilityEvaluationSchema = z.object({
-  participantCode: z.string().trim().min(2).max(40),
+  participantCode: z.string().trim().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/, 'Utiliza un código anónimo sin correo ni teléfono.'),
   sectorTested: z.string().trim().max(160).optional().nullable(),
   task1FindSector: z.boolean(),
   task2CheckSchedule: z.boolean(),

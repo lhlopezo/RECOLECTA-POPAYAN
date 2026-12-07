@@ -1,28 +1,38 @@
-﻿RECOLECTA POPAYÃN â€“ CONFIGURACIÃ“N LOCAL
+RECOLECTA POPAYÁN – CONFIGURACIÓN LOCAL
 
 ACCESO ADMINISTRATIVO
-Usuario: admin
-ContraseÃ±a: unad**
+Las credenciales no se distribuyen dentro del repositorio ni en archivos de texto.
+Configura ADMIN_USERNAME y ADMIN_PASSWORD únicamente en el archivo .env local
+o en el panel de variables de entorno del proveedor de alojamiento.
 
-Si ya existe un archivo .env en D:\RECOLECTA-POPAYAN, abrelo y deja estas lÃ­neas:
-ADMIN_USERNAME="admin"
-ADMIN_PASSWORD=CAMBIAR_POR_UNA_CONTRASENA_SEGURA
+ADMIN_PASSWORD debe ser una contraseña aleatoria de al menos 14 caracteres.
+SESSION_SECRET debe ser un valor aleatorio de al menos 32 bytes. Al cambiar la
+contraseña administrativa, también se recomienda rotar SESSION_SECRET para
+invalidar las sesiones emitidas anteriormente.
 
-Si el archivo .env contiene otros valores ADMIN_USERNAME o ADMIN_PASSWORD, reemplÃ¡zalos por los anteriores y reinicia el servidor. No compartas el archivo .env ni lo publiques.
+Ejemplo para generar un secreto de sesión con Node.js:
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+
+No compartas ni publiques el archivo .env. No copies las credenciales en README,
+documentos de instalación, capturas de pantalla ni repositorios.
 
 ALMACENAMIENTO DE EVALUACIONES
 Las evaluaciones ciudadanas se guardan en:
-D:\RECOLECTA-POPAYAN\data\evaluaciones_ciudadanas.json
+DATA_DIR/evaluaciones_ciudadanas.json
 
-La carpeta se crea automÃ¡ticamente. El historial se consulta desde el mismo archivo al cargar la pantalla.
+La ruta DATA_DIR se configura en el entorno de ejecución. El historial está
+reservado al personal autenticado. Los visitantes pueden enviar una evaluación,
+pero no consultar respuestas ni comentarios de otros participantes.
 
-IMPORTANTE SOBRE ADMINISTRACIÃ“N
-El inicio de sesiÃ³n local no utiliza Google ni Firebase. Las operaciones CRUD existentes para administrar barrios, rutas y horarios todavÃ­a requieren que la base PostgreSQL del proyecto estÃ© configurada. No se inventan ni simulan esos cambios.
+ADMINISTRACIÓN
+El acceso administrativo local utiliza las variables de entorno indicadas.
+Las operaciones CRUD de comunas, barrios, sectores, rutas y horarios requieren
+una base de datos PostgreSQL correctamente configurada.
 
 ACTUALIZAR
-1. DetÃ©n el servidor con Ctrl+C.
-2. Extrae el ZIP sobre D:\RECOLECTA-POPAYAN y reemplaza archivos.
-3. Conserva node_modules y tu archivo .env; actualiza en Ã©l las dos variables ADMIN indicadas.
-4. Ejecuta npm.cmd run dev.
-5. Abre http://localhost:3000 y pulsa Ctrl+F5.
-
+1. Detén el servidor con Ctrl+C.
+2. Actualiza los archivos de la aplicación sin reemplazar tu archivo .env.
+3. Conserva node_modules cuando la versión de Node.js y package-lock.json no cambien.
+4. Ejecuta npm install si cambió package-lock.json.
+5. Ejecuta npm run build y luego npm run dev para las pruebas locales.
+6. No publiques archivos .env, respaldos con credenciales ni datos privados.
