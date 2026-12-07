@@ -1,13 +1,12 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import { register } from 'tsx/esm/api';
 import cors from 'cors';
 import express from 'express';
-import { build } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Permite importar los mÃ³dulos TypeScript del backend desde este punto de entrada JavaScript.
+// Permite importar los mÃƒÂ³dulos TypeScript del backend desde este punto de entrada JavaScript.
 register();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,7 +15,7 @@ const port = Number(process.env.PORT) || 3000;
 const distDir = path.resolve(__dirname, 'dist');
 
 async function startServer() {
-  // Cargar las rutas despuÃ©s de registrar el soporte TypeScript y de leer .env.
+  // Cargar las rutas despuÃƒÂ©s de registrar el soporte TypeScript y de leer .env.
   const [
     { adminRouter },
     { authRouter },
@@ -71,7 +70,7 @@ async function startServer() {
   app.get('/health', (_req, res) => {
     res.status(200).json({
       status: 'ok',
-      application: 'RECOLECTA POPAYÃN',
+      application: 'RECOLECTA POPAYÃƒÂN',
       timestamp: new Date().toISOString(),
     });
   });
@@ -81,16 +80,9 @@ async function startServer() {
   app.use('/api/admin', adminRouter);
   app.use('/api/usability', usabilityRouter);
 
+
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-    console.log('Compilando aplicación RECOLECTA POPAYÁN...');
-    await build({
-      root: __dirname,
-      configFile: path.join(__dirname, 'vite.config.ts'),
-      mode: 'production',
-    });
-  }
-  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-    throw new Error('La compilación no generó dist/index.html.');
+    throw new Error('La compilaciÃ³n no generÃ³ dist/index.html.');
   }
 
   app.use(express.static(distDir, {
@@ -110,12 +102,13 @@ async function startServer() {
   });
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`RECOLECTA POPAYÃN disponible en el puerto ${port}`);
+    console.log(`RECOLECTA POPAYÃƒÂN disponible en el puerto ${port}`);
   });
 }
 
 startServer().catch((error) => {
-  console.error('No fue posible iniciar RECOLECTA POPAYÃN:', error);
+  console.error('No fue posible iniciar RECOLECTA POPAYÃƒÂN:', error);
   process.exit(1);
 });
+
 
