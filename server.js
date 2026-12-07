@@ -1,12 +1,13 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import { register } from 'tsx/esm/api';
 import cors from 'cors';
 import express from 'express';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Permite importar los módulos TypeScript del backend desde este punto de entrada JavaScript.
+// Permite importar los mÃ³dulos TypeScript del backend desde este punto de entrada JavaScript.
 register();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -15,7 +16,7 @@ const port = Number(process.env.PORT) || 3000;
 const distDir = path.resolve(__dirname, 'dist');
 
 async function startServer() {
-  // Cargar las rutas después de registrar el soporte TypeScript y de leer .env.
+  // Cargar las rutas despuÃ©s de registrar el soporte TypeScript y de leer .env.
   const [
     { adminRouter },
     { authRouter },
@@ -70,7 +71,7 @@ async function startServer() {
   app.get('/health', (_req, res) => {
     res.status(200).json({
       status: 'ok',
-      application: 'RECOLECTA POPAYÁN',
+      application: 'RECOLECTA POPAYÃN',
       timestamp: new Date().toISOString(),
     });
   });
@@ -81,7 +82,7 @@ async function startServer() {
   app.use('/api/usability', usabilityRouter);
 
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-    throw new Error('No se encontró dist/index.html. Ejecuta npm run build antes de iniciar el servidor.');
+    throw new Error('No se encontrÃ³ dist/index.html. Ejecuta npm run build antes de iniciar el servidor.');
   }
 
   app.use(express.static(distDir, {
@@ -101,11 +102,12 @@ async function startServer() {
   });
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`RECOLECTA POPAYÁN disponible en el puerto ${port}`);
+    console.log(`RECOLECTA POPAYÃN disponible en el puerto ${port}`);
   });
 }
 
 startServer().catch((error) => {
-  console.error('No fue posible iniciar RECOLECTA POPAYÁN:', error);
+  console.error('No fue posible iniciar RECOLECTA POPAYÃN:', error);
   process.exit(1);
 });
+
