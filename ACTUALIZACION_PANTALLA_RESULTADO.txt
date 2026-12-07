@@ -1,0 +1,19 @@
+RECOLECTA POPAYÁN – actualización de la pantalla de resultado
+
+Cambios:
+- La ficha del resultado muestra el nombre del barrio/vereda y su tipo.
+- Presenta los días de recolección y la hora de inicio.
+- Presenta la hora de finalización únicamente si la fuente la proporciona; de lo contrario indica que no está especificada.
+- Muestra fuente, fecha de consulta y estado del registro.
+- Incluye una advertencia para no confundir la fecha de consulta con una garantía de vigencia del horario.
+- Mantiene el enlace a la fuente original y la opción de cambiar la búsqueda.
+
+Instalación sobre la carpeta existente:
+1. Detén el servidor con Ctrl+C.
+2. Haz una copia de seguridad de D:\RECOLECTA-POPAYAN.
+3. Extrae este ZIP en D:\RECOLECTA-POPAYAN y acepta reemplazar archivos.
+4. No borres node_modules ni los archivos .env.
+5. Ejecuta npm.cmd run dev.
+6. Abre http://localhost:3000 y pulsa Ctrl+F5.
+
+Esta actualización no cambia la base de datos ni agrega rutas reales al mapa. La compilación debe comprobarse en el equipo donde están instaladas las dependencias.

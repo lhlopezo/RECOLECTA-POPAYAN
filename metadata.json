@@ -1,0 +1,6 @@
+{
+  "name": "RECOLECTA POPAYÁN",
+  "description": "Sistema institucional de consulta ciudadana y gestión georreferenciada de horarios de recolección de residuos sólidos en Popayán.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

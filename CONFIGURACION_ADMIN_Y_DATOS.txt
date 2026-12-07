@@ -1,0 +1,28 @@
+﻿RECOLECTA POPAYÃN â€“ CONFIGURACIÃ“N LOCAL
+
+ACCESO ADMINISTRATIVO
+Usuario: admin
+ContraseÃ±a: unad**
+
+Si ya existe un archivo .env en D:\RECOLECTA-POPAYAN, abrelo y deja estas lÃ­neas:
+ADMIN_USERNAME="admin"
+ADMIN_PASSWORD=CAMBIAR_POR_UNA_CONTRASENA_SEGURA
+
+Si el archivo .env contiene otros valores ADMIN_USERNAME o ADMIN_PASSWORD, reemplÃ¡zalos por los anteriores y reinicia el servidor. No compartas el archivo .env ni lo publiques.
+
+ALMACENAMIENTO DE EVALUACIONES
+Las evaluaciones ciudadanas se guardan en:
+D:\RECOLECTA-POPAYAN\data\evaluaciones_ciudadanas.json
+
+La carpeta se crea automÃ¡ticamente. El historial se consulta desde el mismo archivo al cargar la pantalla.
+
+IMPORTANTE SOBRE ADMINISTRACIÃ“N
+El inicio de sesiÃ³n local no utiliza Google ni Firebase. Las operaciones CRUD existentes para administrar barrios, rutas y horarios todavÃ­a requieren que la base PostgreSQL del proyecto estÃ© configurada. No se inventan ni simulan esos cambios.
+
+ACTUALIZAR
+1. DetÃ©n el servidor con Ctrl+C.
+2. Extrae el ZIP sobre D:\RECOLECTA-POPAYAN y reemplaza archivos.
+3. Conserva node_modules y tu archivo .env; actualiza en Ã©l las dos variables ADMIN indicadas.
+4. Ejecuta npm.cmd run dev.
+5. Abre http://localhost:3000 y pulsa Ctrl+F5.
+

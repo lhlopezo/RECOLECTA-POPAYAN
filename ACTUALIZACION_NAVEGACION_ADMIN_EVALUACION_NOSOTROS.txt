@@ -1,0 +1,28 @@
+RECOLECTA POPAYÁN – navegación y páginas agregadas
+
+Se agregó navegación superior con cuatro opciones:
+1. Portal Ciudadano: conserva la consulta principal.
+2. Evaluación Ciudadana: muestra el formulario de evaluación de usabilidad ya existente.
+3. Administración: muestra el módulo AdminPanel con su pantalla de inicio de sesión y, después de autenticarse, el panel administrativo.
+4. Nosotros: presenta únicamente los datos de portada correspondientes al autor Luis Homero López Obando.
+
+Datos de portada utilizados:
+Título: Sistema web georreferenciado para consulta de horarios de recolección de residuos sólidos en Popayán, Cauca.
+Autor: Luis Homero López Obando.
+Tutor: Daniel Andrés Guzmán Arévalo.
+Programa de Ingeniería de Sistemas.
+Escuela de Ciencias Básicas Tecnología e Ingeniería.
+Universidad Nacional Abierta y a Distancia – UNAD.
+Popayán, Cauca – Diciembre de 2026.
+
+La aplicación ahora envuelve las páginas con AuthProvider para que la autenticación administrativa pueda funcionar.
+
+Actualización:
+1. Detener servidor con Ctrl+C.
+2. Respaldar D:\RECOLECTA-POPAYAN.
+3. Extraer este ZIP sobre la carpeta existente y reemplazar archivos.
+4. Conservar .env y node_modules.
+5. Ejecutar npm.cmd run dev.
+6. Probar las cuatro opciones del menú.
+
+No se crean credenciales administrativas ni se activa un usuario automáticamente. El acceso depende de la configuración de autenticación ya existente en el proyecto.
