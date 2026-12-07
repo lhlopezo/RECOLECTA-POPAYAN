@@ -82,7 +82,12 @@ async function startServer() {
   app.use('/api/usability', usabilityRouter);
 
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
-    throw new Error('No se encontrÃ³ dist/index.html. Ejecuta npm run build antes de iniciar el servidor.');
+    console.log('Compilando aplicación RECOLECTA POPAYÁN...');
+    execFileSync('npm', ['run', 'build'], { cwd: __dirname, stdio: 'inherit', env: process.env });
+  }
+
+  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+    throw new Error('La compilación no generó dist/index.html.');
   }
 
   app.use(express.static(distDir, {
