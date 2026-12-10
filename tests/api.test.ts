@@ -47,6 +47,11 @@ describe('API REST Security & Validation (always runnable)', () => {
     expect(res.body.outsideArea).toBe(true);
   });
 
+  it('GET /api/usability/evaluations blocks unauthenticated requests with 401', async () => {
+    const res = await request(app).get('/api/usability/evaluations');
+    expect(res.status).toBe(401);
+  });
+
   it('POST /api/usability/evaluations validates payload bounds', async () => {
     const res = await request(app)
       .post('/api/usability/evaluations')

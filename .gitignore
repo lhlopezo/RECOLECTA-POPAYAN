@@ -2,12 +2,21 @@ node_modules/
 build/
 dist/
 coverage/
+playwright-report/
+test-results/
 .DS_Store
 *.log
+
+# Variables y credenciales privadas
 .env*
 !.env.example
+firebase-applet-config.json
+firebase-service-account*.json
+service-account*.json
+*.pem
+*.key
+*.p12
 
+# Datos locales y herramientas
 data/
-
-!dist/
-!dist/**
+.aistudio/

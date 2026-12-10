@@ -2,8 +2,10 @@ import { CheckCircle2, ClipboardCheck, Play, Square, Timer } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { apiRequest, formatDateEs } from '../lib/api.ts';
 import type { UsabilityEvaluationRecord } from '../types.ts';
+import { useAuth } from '../context/AuthContext.tsx';
 
 export function UsabilityEvaluationView() {
+  const { token } = useAuth();
   const [evaluations, setEvaluations] = useState<UsabilityEvaluationRecord[]>([]);
   const [summary, setSummary] = useState({
     total: 0,
@@ -12,6 +14,7 @@ export function UsabilityEvaluationView() {
   });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [historyRestricted, setHistoryRestricted] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   // Cronómetro de sesión de evaluación
@@ -31,12 +34,21 @@ export function UsabilityEvaluationView() {
   const [comments, setComments] = useState('');
 
   const loadEvaluations = useCallback(async () => {
+    if (!token) {
+      setHistoryRestricted(true);
+      setEvaluations([]);
+      setSummary({ total: 0, avgDurationSeconds: 0, avgEaseScore: 0 });
+      setLoading(false);
+      setLoadError(null);
+      return;
+    }
     setLoading(true);
     try {
       const res = await apiRequest<{
         evaluations: UsabilityEvaluationRecord[];
         summary: { total: number; avgDurationSeconds: number; avgEaseScore: number };
-      }>('/api/usability/evaluations');
+      }>('/api/usability/evaluations', { token });
+      setHistoryRestricted(false);
       setEvaluations(res.evaluations);
       setSummary(res.summary);
       setLoadError(null);
@@ -45,7 +57,7 @@ export function UsabilityEvaluationView() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     loadEvaluations();
@@ -89,7 +101,8 @@ export function UsabilityEvaluationView() {
       setErrorsCount(0);
       setElapsedSeconds(0);
       setTimerRunning(false);
-      await loadEvaluations();
+      if (token) await loadEvaluations();
+      else setMessage('Evaluación guardada correctamente. El historial está reservado al personal autorizado.');
     } catch (err: unknown) {
       setMessage(
         err instanceof Error ? err.message : 'No fue posible guardar la evaluación.'
@@ -112,7 +125,7 @@ export function UsabilityEvaluationView() {
       </div>
 
       {/* Resumen cuantitativo */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {token && <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-[#222730] border border-[#CFE0D4] dark:border-[#343C48] rounded-xl p-4">
           <p className="text-xs text-[#525E6B] dark:text-[#8F9CB1]">
             Evaluaciones registradas
@@ -137,7 +150,7 @@ export function UsabilityEvaluationView() {
             {summary.avgEaseScore}
           </p>
         </div>
-      </div>
+      </div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form
@@ -306,17 +319,21 @@ export function UsabilityEvaluationView() {
             <h3 className="text-sm font-semibold text-[#22262D] dark:text-[#EEF2EF]">
               Historial de evaluaciones registradas
             </h3>
-            <div className="flex items-center gap-3">
+            {token && <div className="flex items-center gap-3">
               <span className="text-xs font-mono tabular-nums text-[#525E6B] dark:text-[#8F9CB1]">
                 {evaluations.length} registros
               </span>
               <button type="button" onClick={loadEvaluations} className="text-xs font-semibold text-[#1F6B36] underline dark:text-[#85C99A]">
                 Actualizar
               </button>
-            </div>
+            </div>}
           </div>
 
-          {loadError ? (
+          {historyRestricted ? (
+            <div className="p-6 text-sm text-[#525E6B] dark:text-[#B8C2D0]">
+              Las respuestas de los participantes y sus comentarios solo están disponibles para personal autenticado. Puedes registrar una evaluación sin iniciar sesión.
+            </div>
+          ) : loadError ? (
             <div className="p-5 space-y-2">
               <p className="text-sm text-red-700 dark:text-red-300">{loadError}</p>
               <button type="button" onClick={loadEvaluations} className="text-xs font-semibold underline">Reintentar</button>

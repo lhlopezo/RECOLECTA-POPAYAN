@@ -16,60 +16,44 @@ const __dirname = path.dirname(__filename);
 
 export function createApp() {
   const app = express();
-  app.set('trust proxy', 1);
+  if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
   // Cabeceras básicas de seguridad (compatibles con entorno iframe de vista previa)
-  app.use((_req, res, next) => {
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'geolocation=(self)');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+    if (req.secure) {
+      res.setHeader('Strict-Transport-Security', 'max-age=15552000; includeSubDomains');
+    }
+    next();
+  });
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
     next();
   });
 
-  // CORS: permite mismo origen, dominios de vista previa y orígenes configurados sin bloquear recursos estáticos
+  // CORS limitado a los orígenes configurados explícitamente.
   const configuredOrigins = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
-    .map((o) => o.trim())
+    .map((origin) => origin.trim())
     .filter(Boolean);
+  if (process.env.APP_URL) configuredOrigins.push(process.env.APP_URL);
 
-  app.use('/api', (req, res, next) => {
-    const requestHost = req.get('x-forwarded-host') || req.get('host');
-    return cors({
-      origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        if (configuredOrigins.includes(origin)) return callback(null, true);
-        if (process.env.APP_URL && origin === process.env.APP_URL) {
-          return callback(null, true);
-        }
-        try {
-          const parsed = new URL(origin);
-          if (requestHost && parsed.host === requestHost) {
-            return callback(null, true);
-          }
-          if (
-            parsed.hostname === 'localhost' ||
-            parsed.hostname === '127.0.0.1' ||
-            parsed.hostname.endsWith('.run.app') ||
-            parsed.hostname.endsWith('.googleusercontent.com') ||
-            parsed.hostname.endsWith('.google.com')
-          ) {
-            return callback(null, true);
-          }
-        } catch {
-          // Origen malformado
-        }
-        if (req.path.startsWith('/public/') || req.path.startsWith('/usability/')) {
-          return callback(null, true);
-        }
-        return callback(null, false);
-      },
-      credentials: false,
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    })(req, res, next);
-  });
+  app.use('/api', cors({
+    origin(origin, callback) {
+      if (!origin || configuredOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: false,
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  }));
 
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '1mb', inflate: false }));
 
   // Rutas API REST
   app.use('/api/public', publicRouter);
@@ -84,11 +68,16 @@ async function startServer() {
   const app = createApp();
   const port = Number(process.env.PORT) || 3000;
   const distDir = path.resolve(__dirname, 'dist');
+  const hasProductionBuild = fs.existsSync(path.join(distDir, 'index.html'));
   const isTsxDev = process.execArgv.some((arg) => arg.includes('tsx'));
   const isProd =
-    fs.existsSync(distDir) &&
+    hasProductionBuild &&
     (process.env.NODE_ENV === 'production' ||
       (!isTsxDev && process.env.NODE_ENV !== 'development'));
+
+  if (process.env.NODE_ENV === 'production' && !hasProductionBuild) {
+    throw new Error('Falta dist/index.html. Ejecuta npm run build antes de iniciar en producción.');
+  }
 
   if (isProd) {
     app.use(
@@ -102,21 +91,22 @@ async function startServer() {
         },
       })
     );
-    app.get('/{*splat}', (_req, res) => {
+    app.get('*', (_req, res) => {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, allowedHosts: true },
+      server: { middlewareMode: true, allowedHosts: ['localhost', '127.0.0.1'] },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   }
 
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`RECOLECTA POPAYÁN escuchando en http://0.0.0.0:${port}`);
+  const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
+  app.listen(port, host, () => {
+    console.log(`RECOLECTA POPAYÁN escuchando en http://${host}:${port}`);
   });
 }
 

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   POPAYAN_CENTER,
   haversineDistanceKm,
@@ -18,6 +19,15 @@ import {
   sourceSchema,
   usabilityEvaluationSchema,
 } from '../src/lib/validation.ts';
+
+const originalSessionSecret = process.env.SESSION_SECRET;
+beforeAll(() => {
+  process.env.SESSION_SECRET = randomBytes(48).toString('base64url');
+});
+afterAll(() => {
+  if (originalSessionSecret === undefined) delete process.env.SESSION_SECRET;
+  else process.env.SESSION_SECRET = originalSessionSecret;
+});
 
 describe('Geospatial utilities (Popayán GIS)', () => {
   it('accepts coordinates inside Popayán urban bounds', () => {
