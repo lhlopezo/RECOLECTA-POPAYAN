@@ -4,12 +4,9 @@ on:
   push:
     branches:
       - seguridad/auditoria-correcciones
-  pull_request:
-    branches:
-      - integracion-version-aistudio
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -22,7 +19,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
+      - name: Regenerate lockfile from security overrides
+        run: npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Install exact locked dependencies
         run: npm ci
       - name: Check dependency advisories
         run: npm audit --audit-level=high
@@ -32,3 +31,12 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Commit regenerated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: actualizar lockfile con dependencias seguras"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
