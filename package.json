@@ -49,5 +49,11 @@
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "ws": "8.23.2",
+    "@grpc/grpc-js": "1.14.7",
+    "esbuild": "0.28.1",
+    "form-data": "4.0.7"
   }
 }
